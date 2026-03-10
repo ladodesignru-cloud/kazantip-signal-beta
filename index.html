@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAZANTIP | COMMAND CENTER</title>
+    <style>
+        :root { --neon-yellow: #ffff00; --dark-gray: #0a0a0a; --dim-yellow: #888800; }
+        body, html { margin: 0; padding: 0; background: #000; color: #fff; font-family: 'Courier New', monospace; scroll-behavior: smooth; overflow-x: hidden; }
+        header { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; border-bottom: 1px solid #222; position: relative; }
+        h1 { font-size: 6vw; color: var(--neon-yellow); letter-spacing: 10px; text-shadow: 0 0 20px rgba(255,255,0,0.5); z-index: 10; }
+        #ark-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; padding: 50px; background: #050505; position: relative; z-index: 10; }
+        .card { border: 1px solid #222; padding: 20px; background: rgba(17, 17, 17, 0.9); transition: 0.3s; position: relative; overflow: hidden; backdrop-filter: blur(10px); }
+        .card:hover { border-color: var(--neon-yellow); box-shadow: 0 0 20px rgba(255,255,0,0.1); }
+        .card h3 { color: var(--neon-yellow); margin-top: 0; text-transform: uppercase; font-size: 1rem; }
+        .card p { color: #888; font-size: 0.8rem; line-height: 1.4; }
+        .card .status { font-size: 0.6rem; color: #444; border-top: 1px solid #222; padding-top: 10px; margin-top: 10px; }
+        .btn-test { display: inline-block; margin-top: 15px; padding: 8px 15px; border: 1px solid var(--neon-yellow); color: var(--neon-yellow); cursor: pointer; font-size: 0.7rem; text-decoration: none; background: none; }
+        .btn-test:hover { background: var(--neon-yellow); color: #000; }
+        
+        /* Overlays */
+        #master-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.98); z-index: 1000; flex-direction: column; align-items: center; justify-content: center; }
+        #overlay-content { max-width: 80%; text-align: left; overflow-y: auto; max-height: 80vh; padding: 20px; border: 1px solid #333; }
+        .close-btn { position: absolute; top: 30px; right: 30px; color: var(--neon-yellow); cursor: pointer; border: 1px solid; padding: 5px 15px; }
+        pre { color: #0f0; font-size: 12px; background: #050505; padding: 15px; border: 1px solid #222; overflow-x: auto; }
+        h2, h4 { color: var(--neon-yellow); text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div id="ark-container"></div>
+        <h1 class="glitch">SIGNAL PHASE 2</h1>
+        <p style="opacity: 0.5; z-index: 10;">[ COMMAND CENTER: THE ARK ]</p>
+        <div style="z-index: 10; margin-top: 20px;">
+            <button class="btn-test" onclick="transitionArk('Navigation')">NAV</button>
+            <button class="btn-test" onclick="transitionArk('Dream Vault')">VAULT</button>
+            <button class="btn-test" onclick="transitionArk('Portal')">PORTAL</button>
+            <button class="btn-test" onclick="transitionArk('Citizens Hub')">HUB</button>
+        </div>
+        <a href="#grid" class="btn-test" style="margin-top: 30px; padding: 15px 30px; font-size: 1rem; z-index: 10;">EXPLORE ARCHIVES ↓</a>
+    </header>
+
+    <div class="grid" id="grid">
+        <!-- Will be populated via JS -->
+    </div>
+
+    <div id="master-overlay">
+        <div class="close-btn" onclick="closeOverlay()">CLOSE [X]</div>
+        <div id="overlay-content"></div>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.js"
+            }
+        }
+    </script>
+    <script type="module">
+        import * as THREE from 'three';
+        import { ArkScene } from './ark_structure.js';
+        
+        const container = document.getElementById('ark-container');
+        const ark = new ArkScene(container);
+        
+        window.transitionArk = (section) => {
+            ark.transitionToSection(section);
+        };
+
+        const modules = [
+            { id: "PHASE 2", name: "The Ark Lore", desc: "Digital Republic Origin Story & Manifesto.", action: "LORE" },
+            { id: "TECH", name: "Blockchain Arch", desc: "Time Capsule & SBT Voting mechanics.", action: "TECH" },
+            { id: 1, name: "Interactive Dig", desc: "Digital archaeology mechanic. Phase 1 legacy.", action: "DIG" },
+            { id: 2, name: "Genesis Code", desc: "256-bit seed generation algorithm.", action: "CODE" },
+            { id: 11, name: "Ether Voice", desc: "Whispers from the signal. TTS synthesis.", action: "VOICE" },
+            { id: 23, name: "Neural Vision", desc: "AI-generated visual artifacts (SBT Visa Art).", action: "ART" }
+        ];
+
+        const grid = document.getElementById('grid');
+        modules.forEach(m => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <h3>[ ${m.id} ] ${m.name}</h3>
+                <p>${m.desc}</p>
+                <div class="btn-test" onclick="runAction('${m.action}')">ACCESS MODULE [▶]</div>
+            `;
+            grid.appendChild(card);
+        });
+
+        window.runAction = (act) => {
+            const ov = document.getElementById('master-overlay');
+            const cont = document.getElementById('overlay-content');
+            ov.style.display = 'flex';
+            cont.innerHTML = "";
+
+            switch(act) {
+                case 'LORE': cont.innerHTML = `<h2>MANIFESTO</h2><p>Archaeologists of the future found an anomaly... A piece of pure freedom preserved in the blockchain.</p><h4>Citizenship Rights</h4><ul><li>Right to a Miracle</li><li>Voice in the Ether</li><li>Access to Portals</li></ul>`; break;
+                case 'TECH': cont.innerHTML = `<h2>TECH STACK</h2><pre>{
+  "capsule": "Encrypted Metadata + DKG Unlock",
+  "governance": "SBT-Weighted Voting",
+  "storage": "Decentralized IPFS/Filecoin"
+}</pre>`; break;
+                case 'DIG': cont.innerHTML = "<h3>INTERACTIVE DIG</h3><p>Active in Phase 1 legacy. Use cursor to reveal artifacts.</p>"; break;
+                case 'CODE': cont.innerHTML = "<h3>SBT LOGIC</h3><pre style='color:#0f0; font-size:12px;'>def get_seed(answers):\n  return sha256(answers).hexdigest()[:16]</pre>"; break;
+                case 'VOICE': cont.innerHTML = "<h3>ETHER VOICE</h3><audio controls autoplay src='assets/audio/ether_voice_1.mp3'></audio>"; break;
+                case 'ART': cont.innerHTML = "<h3>NEURAL VISION</h3><img src='assets/visa_sample_1.png' style='width:300px; border:1px solid #ff0;'>"; break;
+                default: cont.innerHTML = "<h3>MODULE ACTIVE</h3><p>Logic implemented in backend. Awaiting integration.</p>";
+            }
+        };
+
+        window.closeOverlay = () => { document.getElementById('master-overlay').style.display = 'none'; };
+    </script>
+</body>
+</html>
